@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de valor conta e valor ajuste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papel: #EDEFE9;
+    --papel-linha: #D9DCD2;
+    --tinta: #232722;
+    --tinta-suave: #5B6058;
+    --cartao: #FBFBF8;
+    --cobre: #B5652D;
+    --cobre-escuro: #8C4A1E;
+    --salvia: #4B6350;
+    --salvia-fundo: #E4EBE0;
+    --borda: #C7CBC0;
+    --perigo: #A32D2D;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, var(--papel-linha) 27px, var(--papel-linha) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, var(--papel-linha) 27px, var(--papel-linha) 28px),
+      var(--papel);
+    color: var(--tinta);
+    font-family: 'Inter', sans-serif;
+    padding: 32px 20px 60px;
+  }
+
+  .conteiner {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .bloco-titulo {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 2px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .bloco-titulo::before {
+    content: "";
+    position: absolute;
+    top: 6px; 
+    left: 6px; 
+    right: 6px; 
+    bottom: 6px;
+    border: 1px solid var(--borda);
+    pointer-events: none;
+  }
+
+  .texto-topo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--cobre-escuro);
+    margin: 0 0 4px;
+  }
+
+  h1 {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: .01em;
+    margin: 0 0 10px;
+    text-transform: uppercase;
+  }
+
+  .linha-info {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--tinta-suave);
+    border-top: 1px solid var(--borda);
+    padding-top: 10px;
+    line-height: 1.6;
+  }
+
+  .painel {
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+    border-radius: 2px;
+    padding: 18px 22px;
+    margin-bottom: 16px;
+  }
+
+  .painel h2 {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    font-size: 14px;
+    letter-spacing: .06em;
+    font-weight: 600;
+    margin: 0 0 14px;
+    color: var(--tinta);
+    border-bottom: 1px solid var(--papel-linha);
+    padding-bottom: 8px;
+  }
+
+  .zona-arraste {
+    border: 2px dashed var(--borda);
+    border-radius: 4px;
+    padding: 26px;
+    text-align: center;
+    color: var(--tinta-suave);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .zona-arraste.arrastando {
+    background: var(--salvia-fundo);
+    border-color: var(--salvia);
+  }
+
+  .zona-arraste strong {
+    color: var(--cobre-escuro);
+  }
+
+  .zona-arraste input {
+    display: none;
+  }
+
+  .info-arquivo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--tinta-suave);
+    margin-top: 10px;
+  }
+
+  .info-arquivo b {
+    color: var(--salvia);
+  }
+
+  .linha-campo {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .campo {
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .campo label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+    margin-bottom: 5px;
+  }
+
+  .campo select, 
+  .campo input[type=text], 
+  .campo input[type=number] {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--borda);
+    border-radius: 2px;
+    background: #fff;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--tinta);
+  }
+
+  .campo select:focus, 
+  .campo input:focus {
+    outline: none;
+    border-color: var(--cobre);
+  }
+
+  .grupo-radio {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .grupo-radio label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--tinta);
+    cursor: pointer;
+  }
+
+  .grupo-radio input {
+    accent-color: var(--cobre);
+  }
+
+  .botao {
+    border: 2px solid var(--tinta);
+    background: var(--cobre);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    font-size: 13px;
+    padding: 11px 20px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background .15s ease;
+  }
+
+  .botao:hover {
+    background: var(--cobre-escuro);
+  }
+
+  .botao:active {
+    transform: translateY(1px);
+  }
+
+  .botao.secundario {
+    background: transparent;
+    color: var(--tinta);
+    border-color: var(--borda);
+  }
+
+  .botao.secundario:hover {
+    background: var(--papel-linha);
+  }
+
+  .linha-botao {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .painel-busca {
+    display: flex;
+    border: 2px solid var(--tinta);
+    background: var(--cartao);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .painel-busca input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 12px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--tinta);
+    outline: none;
+  }
+
+  .painel-busca input::placeholder {
+    color: #9A9E93;
+  }
+
+  .painel-busca button {
+    border: none;
+    border-left: 2px solid var(--tinta);
+    background: var(--cobre);
+    color: #fff;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    font-size: 13px;
+    padding: 0 18px;
+    cursor: pointer;
+  }
+
+  .painel-busca button:hover {
+    background: var(--cobre-escuro);
+  }
+
+  .botao-limpar {
+    border-left: 1px solid var(--borda) !important;
+    background: transparent !important;
+    color: var(--tinta-suave) !important;
+    font-family: 'IBM Plex Mono', monospace !important;
+    text-transform: none !important;
+    font-size: 12px !important;
+    padding: 0 14px !important;
+  }
+
+  .botao-limpar:hover {
+    background: var(--papel-linha) !important;
+  }
+
+  .linha-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--tinta-suave);
+    margin: 10px 2px 14px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .linha-status b {
+    color: var(--cobre-escuro);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--cartao);
+    border: 1px solid var(--borda);
+  }
+
+  thead th {
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+    background: var(--papel);
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--tinta);
+  }
+
+  thead th.numero {
+    text-align: right;
+  }
+
+  tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--papel-linha);
+    font-size: 14px;
+  }
+
+  tbody tr:hover {
+    background: var(--salvia-fundo);
+  }
+
+  td.numero {
+    font-family: 'IBM Plex Mono', monospace;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  td.ajuste {
+    font-weight: 600;
+    color: var(--salvia);
+  }
+
+  mark {
+    background: #F3D9A8;
+    color: var(--tinta);
+    padding: 0 1px;
+    border-radius: 2px;
+  }
+
+  .vazio {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--tinta-suave);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    background: var(--cartao);
+    border: 1px dashed var(--borda);
+  }
+
+  .oculto {
+    display: none !important;
+  }
+
+  .msg-erro {
+    color: var(--perigo);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .dica {
+    font-size: 12px;
+    color: var(--tinta-suave);
+    margin-top: 6px;
+  }
+
+  @media (max-width: 560px) {
+    h1 { font-size: 20px; }
+    thead th, tbody td { padding: 8px; font-size: 12.5px; }
+  }
+</style>
+</head>
+<body>
+<div  class="conteiner">
+
+  <div class="bloco-titulo">
+    <p class="texto-topo">Ferramenta Cria Pela Wes Tec</p>
+    <h1>Valor conta &amp; valor ajuste</h1>
+    <div class="linha-info">
+      Carregue uma tabela (CSV) com as colunas <b>produto</b> e <b>valor</b>. A ferramenta cria as colunas
+      <b>valor conta</b> (fórmula configurável) e <b>valor ajuste</b> (arredondamento e formatação configuráveis).
+    </div>
+  </div>
+
+  <div class="painel">
+    <h2>1. Carregar arquivo</h2>
+    <div class="zona-arraste" id="zona-arraste">
+      <div>Arraste o arquivo CSV aqui, ou <strong>clique para escolher</strong></div>
+      <div class="dica">O arquivo pode estar em qualquer pasta do seu computador — inclusive na mesma pasta deste HTML.</div>
+      <input type="file" id="input-arquivo" accept=".csv,.txt">
+    </div>
+    <div class="info-arquivo oculto" id="info-arquivo"></div>
+    <div class="msg-erro oculto" id="erro-arquivo"></div>
+
+    <div id="secao-mapeamento" class="oculto" style="margin-top:16px;">
+      <div class="linha-campo">
+        <div class="campo">
+          <label>Coluna do produto</label>
+          <select id="col-produto"></select>
+        </div>
+        <div class="campo">
+          <label>Coluna do valor</label>
+          <select id="col-valor"></select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="painel oculto" id="painel-configuracao">
+    <h2>2. Coluna "valor conta"</h2>
+    <div class="grupo-radio">
+      <label><input type="radio" name="conta-tipo" value="percentual" checked> Acréscimo percentual</label>
+      <label><input type="radio" name="conta-tipo" value="multiplicador"> Multiplicador</label>
+      <label><input type="radio" name="conta-tipo" value="formula"> Fórmula personalizada</label>
+    </div>
+    <div class="linha-campo" id="campos-conta-percentual">
+      <div class="campo">
+        <label>Percentual de acréscimo (%)</label>
+        <input type="number" id="conta-pct" value="50" step="1">
+      </div>
+    </div>
+    <div class="linha-campo oculto" id="campos-conta-mult">
+      <div class="campo">
+        <label>Multiplicador</label>
+        <input type="number" id="conta-mult" value="1.5" step="0.01">
+      </div>
+    </div>
+    <div class="linha-campo oculto" id="campos-conta-formula">
+      <div class="campo" style="flex:2;">
+        <label>Fórmula (use "valor" como variável)</label>
+        <input type="text" id="conta-formula" value="valor * 1.5">
+      </div>
+    </div>
+    <div class="dica">Exemplos de fórmula: <code>valor * 1.5</code> · <code>valor * 1.2 + 10</code> · <code>(valor + 20) * 1.3</code></div>
+
+    <h2 style="margin-top:20px;">3. Coluna "valor ajuste"</h2>
+    <div class="grupo-radio">
+      <label><input type="radio" name="ajuste-tipo" value="digito" checked> Terminar em dígito específico</label>
+      <label><input type="radio" name="ajuste-tipo" value="multiplo"> Múltiplo de um valor</label>
+      <label><input type="radio" name="ajuste-tipo" value="decimais"> Arredondar casas decimais</label>
+    </div>
+    <div class="linha-campo" id="campos-ajuste-digito">
+      <div class="campo">
+        <label>Dígito final desejado (0-9)</label>
+        <input type="number" id="ajuste-digito" value="9" min="0" max="9" step="1">
+      </div>
+      <div class="campo">
+        <label>Direção do arredondamento</label>
+        <select id="ajuste-digito-dir">
+          <option value="cima">Para cima</option>
+          <option value="baixo">Para baixo</option>
+          <option value="proximo">Mais próximo</option>
+        </select>
+      </div>
+    </div>
+    <div class="linha-campo oculto" id="campos-ajuste-multiplo">
+      <div class="campo">
+        <label>Múltiplo de</label>
+        <input type="number" id="ajuste-multiplo" value="10" step="0.01">
+      </div>
+      <div class="campo">
+        <label>Direção do arredondamento</label>
+        <select id="ajuste-multiplo-dir">
+          <option value="cima">Para cima</option>
+          <option value="baixo">Para baixo</option>
+          <option value="proximo">Mais próximo</option>
+        </select>
+      </div>
+    </div>
+    <div class="linha-campo oculto" id="campos-ajuste-decimais">
+      <div class="campo">
+        <label>Casas decimais</label>
+        <input type="number" id="ajuste-decimais" value="2" min="0" max="4" step="1">
+      </div>
+      <div class="campo">
+        <label>Direção do arredondamento</label>
+        <select id="ajuste-decimais-dir">
+          <option value="proximo">Mais próximo</option>
+          <option value="cima">Para cima</option>
+          <option value="baixo">Para baixo</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px;">4. Formatação de exibição (valor ajuste)</h2>
+    <div class="linha-campo">
+      <div class="campo">
+        <label>Casas decimais exibidas</label>
+        <input type="number" id="fmt-decimais" value="2" min="0" max="4" step="1">
+      </div>
+      <div class="campo">
+        <label>Separador decimal</label>
+        <select id="fmt-dec-sep">
+          <option value=",">Vírgula (1234,56)</option>
+          <option value=".">Ponto (1234.56)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Separador de milhar</label>
+        <select id="fmt-mil-sep">
+          <option value="">Nenhum (1234,56)</option>
+          <option value=".">Ponto (1.234,56)</option>
+          <option value=",">Vírgula (1,234.56)</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label>Prefixo</label>
+        <select id="fmt-prefix">
+          <option value="">Nenhum</option>
+          <option value="R$">R$</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="linha-botao">
+      <button class="botao" id="botao-aplicar">Aplicar e gerar tabela</button>
+      <button class="botao secundario" id="botao-baixar">Baixar CSV com o resultado</button>
+    </div>
+  </div>
+
+  <div class="painel oculto" id="painel-resultados">
+    <h2>5. Tabela</h2>
+    <div class="painel-busca">
+      <input type="text" id="input-busca" placeholder="Pesquisar produto..." autocomplete="off">
+      <button id="botao-limpar" class="botao-limpar">Limpar</button>
+      <button id="botao-buscar">Pesquisar</button>
+    </div>
+    <div class="linha-status">
+      <span id="texto-status">Mostrando todos os produtos</span>
+      <span id="contagem-status"></span>
+    </div>
+    <table id="tabela-resultados">
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th class="numero">valor</th>
+          <th class="numero">valor conta</th>
+          <th class="numero">valor ajuste</th>
+        </tr>
+      </thead>
+      <tbody id="corpo-tabela"></tbody>
+    </table>
+    <div class="vazio oculto" id="estado-vazio">Nenhum produto encontrado para essa pesquisa.</div>
+  </div>
+
+</div>
+
+<script>
+// globais e dom
+let LINHAS_BRUTAS = [];
+let CABECALHOS = [];
+let DADOS_RESULTADO = [];
+
+const zonaArraste = document.getElementById('zona-arraste');
+const inputArquivo = document.getElementById('input-arquivo');
+const infoArquivo = document.getElementById('info-arquivo');
+const erroArquivo = document.getElementById('erro-arquivo');
+const secaoMapeamento = document.getElementById('secao-mapeamento');
+const selectColProduto = document.getElementById('col-produto');
+const selectColValor = document.getElementById('col-valor');
+const painelConfiguracao = document.getElementById('painel-configuracao');
+const painelResultados = document.getElementById('painel-resultados');
+
+// eventos
+zonaArraste.addEventListener('click', () => {
+  inputArquivo.click();
+});
+
+zonaArraste.addEventListener('dragover', (evento) => { 
+  evento.preventDefault(); 
+  zonaArraste.classList.add('arrastando'); 
+});
+
+zonaArraste.addEventListener('dragleave', () => {
+  zonaArraste.classList.remove('arrastando');
+});
+
+zonaArraste.addEventListener('drop', (evento) => {
+  evento.preventDefault();
+  zonaArraste.classList.remove('arrastando');
+  
+  if (evento.dataTransfer.files.length > 0) {
+    lidarComArquivo(evento.dataTransfer.files[0]);
+  }
+});
+
+inputArquivo.addEventListener('change', (evento) => {
+  if (evento.target.files.length > 0) {
+    lidarComArquivo(evento.target.files[0]);
+  }
+});
+
+function lidarComArquivo(arquivo) {
+  erroArquivo.classList.add('oculto');
+  const leitor = new FileReader();
+  
+  leitor.onload = function(evento) {
+    try {
+      let texto = evento.target.result;
+      
+      if (texto.charCodeAt(0) === 0xFEFF) {
+        texto = texto.slice(1);
+      }
+      
+      const linhas = processarCSV(texto);
+      if (linhas.length < 2) {
+        throw new Error('Arquivo sem dados suficientes.');
+      }
+      
+      CABECALHOS = linhas[0].map(cabecalho => cabecalho.trim());
+      LINHAS_BRUTAS = linhas.slice(1).filter(linha => linha.some(coluna => coluna.trim() !== ''));
+      
+      infoArquivo.textContent = `${arquivo.name} — ${LINHAS_BRUTAS.length} linhas, ${CABECALHOS.length} colunas`;
+      infoArquivo.classList.remove('oculto');
+      
+      preencherSelectsDeColunas();
+      
+      secaoMapeamento.classList.remove('oculto');
+      painelConfiguracao.classList.remove('oculto');
+      painelResultados.classList.add('oculto');
+      
+    } catch(erro) {
+      erroArquivo.textContent = 'Erro ao ler o arquivo: ' + erro.message;
+      erroArquivo.classList.remove('oculto');
+    }
+  };
+  
+  leitor.onerror = function() {
+    erroArquivo.textContent = 'Não foi possível ler o arquivo.';
+    erroArquivo.classList.remove('oculto');
+  };
+  
+  leitor.readAsText(arquivo, 'UTF-8');
+}
+
+// csv
+function processarCSV(texto) {
+  const linhas = [];
+  let index = 0;
+  let campoAtual = '';
+  let linhaAtual = [];
+  let dentroDeAspas = false;
+  const tamanhoTexto = texto.length;
+  
+  while (index < tamanhoTexto) {
+    const caractere = texto[index];
+    
+    if (dentroDeAspas) {
+      if (caractere === '"') {
+        if (texto[index + 1] === '"') { 
+          campoAtual += '"'; 
+          index += 2; 
+          continue; 
+        }
+        dentroDeAspas = false; 
+        index++; 
+        continue;
+      } else { 
+        campoAtual += caractere; 
+        index++; 
+        continue; 
+      }
+    } else {
+      if (caractere === '"') { 
+        dentroDeAspas = true; 
+        index++; 
+        continue; 
+      }
+      if (caractere === ',') { 
+        linhaAtual.push(campoAtual); 
+        campoAtual = ''; 
+        index++; 
+        continue; 
+      }
+      if (caractere === '\r') { 
+        index++; 
+        continue; 
+      }
+      if (caractere === '\n') { 
+        linhaAtual.push(campoAtual); 
+        linhas.push(linhaAtual); 
+        linhaAtual = []; 
+        campoAtual = ''; 
+        index++; 
+        continue; 
+      }
+      campoAtual += caractere; 
+      index++; 
+      continue;
+    }
+  }
+  
+  if (campoAtual !== '' || linhaAtual.length > 0) { 
+    linhaAtual.push(campoAtual); 
+    linhas.push(linhaAtual); 
+  }
+  
+  return linhas;
+}
+
+function normalizarCabecalho(cabecalho) {
+  return cabecalho.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function preencherSelectsDeColunas() {
+  selectColProduto.innerHTML = '';
+  selectColValor.innerHTML = '';
+  
+  CABECALHOS.forEach((cabecalho, indice) => {
+    const opcaoProduto = document.createElement('option');
+    opcaoProduto.value = indice; 
+    opcaoProduto.textContent = cabecalho || `(coluna ${indice + 1})`;
+    selectColProduto.appendChild(opcaoProduto);
+    
+    const opcaoValor = document.createElement('option');
+    opcaoValor.value = indice; 
+    opcaoValor.textContent = cabecalho || `(coluna ${indice + 1})`;
+    selectColValor.appendChild(opcaoValor);
+  });
+  
+  let indiceProduto = CABECALHOS.findIndex(cabecalho => normalizarCabecalho(cabecalho).includes('produto'));
+  let indiceValor = CABECALHOS.findIndex(cabecalho => normalizarCabecalho(cabecalho).includes('valor'));
+  
+  if (indiceProduto === -1) {
+    indiceProduto = 0;
+  }
+  
+  if (indiceValor === -1) {
+    indiceValor = CABECALHOS.findIndex((cabecalho, indice) => 
+      indice !== indiceProduto && /valor|preco|preço|ipi/.test(normalizarCabecalho(cabecalho))
+    );
+    if (indiceValor === -1) {
+      indiceValor = CABECALHOS.length > 1 ? 1 : 0;
+    }
+  }
+  
+  selectColProduto.value = indiceProduto;
+  selectColValor.value = indiceValor;
+}
+
+// calcs e formatação
+function converterParaNumero(stringValor) {
+  if (typeof stringValor !== 'string') return NaN;
+  
+  let stringLimpa = stringValor.trim().replace(/[^0-9.,-]/g, '');
+  if (stringLimpa === '') return NaN;
+  
+  const temVirgula = stringLimpa.includes(',');
+  const temPonto = stringLimpa.includes('.');
+  
+  if (temVirgula && temPonto) {
+    if (stringLimpa.lastIndexOf(',') > stringLimpa.lastIndexOf('.')) {
+      stringLimpa = stringLimpa.replace(/\./g, '').replace(',', '.');
+    } else {
+      stringLimpa = stringLimpa.replace(/,/g, '');
+    }
+  } 
+  else if (temVirgula && !temPonto) {
+    const partes = stringLimpa.split(',');
+    if (partes.length === 2 && partes[1].length <= 2) {
+      stringLimpa = partes[0] + '.' + partes[1];
+    } else {
+      stringLimpa = stringLimpa.replace(/,/g, '');
+    }
+  }
+  
+  const numeroFinal = parseFloat(stringLimpa);
+  return isNaN(numeroFinal) ? NaN : numeroFinal;
+}
+
+function criarFuncaoConta() {
+  const tipoSelecionado = document.querySelector('input[name="conta-tipo"]:checked').value;
+  
+  if (tipoSelecionado === 'percentual') {
+    const percentual = parseFloat(document.getElementById('conta-pct').value) || 0;
+    return valorBase => valorBase * (1 + percentual / 100);
+  }
+  
+  if (tipoSelecionado === 'multiplicador') {
+    const multiplicador = parseFloat(document.getElementById('conta-mult').value) || 1;
+    return valorBase => valorBase * multiplicador;
+  }
+  
+  const expressao = document.getElementById('conta-formula').value || 'valor';
+  
+  if (!/^[0-9valorMath+\-*/().,\s]+$/i.test(expressao)) {
+    alert('Fórmula contém caracteres não permitidos. Use apenas números, "valor", + - * / ( ) e funções do Math.');
+    return valorBase => valorBase;
+  }
+  
+  let funcaoPersonalizada;
+  try {
+    funcaoPersonalizada = new Function('valor', `return (${expressao});`);
+    funcaoPersonalizada(1);
+  } catch(erro) {
+    alert('Fórmula inválida: ' + erro.message);
+    return valorBase => valorBase;
+  }
+  
+  return valorBase => funcaoPersonalizada(valorBase);
+}
+
+function criarFuncaoAjuste() {
+  const tipoSelecionado = document.querySelector('input[name="ajuste-tipo"]:checked').value;
+  
+  if (tipoSelecionado === 'digito') {
+    const digito = Math.max(0, Math.min(9, parseInt(document.getElementById('ajuste-digito').value) || 0));
+    const direcao = document.getElementById('ajuste-digito-dir').value;
+    
+    return valorAtual => {
+      let valorBase = Math.floor(valorAtual / 10) * 10 + digito;
+      
+      if (direcao === 'cima') { 
+        if (valorBase < valorAtual - 1e-9) valorBase += 10; 
+        return valorBase; 
+      }
+      if (direcao === 'baixo') { 
+        if (valorBase > valorAtual + 1e-9) valorBase -= 10; 
+        return valorBase; 
+      }
+      const inferior = valorBase > valorAtual ? valorBase - 10 : valorBase;
+      const superior = inferior + 10;
+      return (valorAtual - inferior) <= (superior - valorAtual) ? inferior : superior;
+    };
+  }
+  
+  if (tipoSelecionado === 'multiplo') {
+    const passo = parseFloat(document.getElementById('ajuste-multiplo').value) || 1;
+    const direcao = document.getElementById('ajuste-multiplo-dir').value;
+    
+    return valorAtual => {
+      if (direcao === 'cima') return Math.ceil(valorAtual / passo) * passo;
+      if (direcao === 'baixo') return Math.floor(valorAtual / passo) * passo;
+      return Math.round(valorAtual / passo) * passo;
+    };
+  }
+  
+  const casas = Math.max(0, Math.min(4, parseInt(document.getElementById('ajuste-decimais').value) || 0));
+  const direcao = document.getElementById('ajuste-decimais-dir').value;
+  const fator = Math.pow(10, casas);
+  
+  return valorAtual => {
+    if (direcao === 'cima') return Math.ceil(valorAtual * fator) / fator;
+    if (direcao === 'baixo') return Math.floor(valorAtual * fator) / fator;
+    return Math.round(valorAtual * fator) / fator;
+  };
+}
+
+function formatarExibicaoNumero(numero) {
+  const casasDecimais = Math.max(0, Math.min(4, parseInt(document.getElementById('fmt-decimais').value) || 0));
+  const separadorDecimal = document.getElementById('fmt-dec-sep').value;
+  const separadorMilhar = document.getElementById('fmt-mil-sep').value;
+  const prefixo = document.getElementById('fmt-prefix').value;
+  
+  const numeroFixo = numero.toFixed(casasDecimais);
+  let [parteInteira, parteDecimal] = numeroFixo.split('.');
+  
+  let ehNegativo = parteInteira.startsWith('-');
+  if (ehNegativo) {
+    parteInteira = parteInteira.slice(1);
+  }
+  
+  if (separadorMilhar) {
+    parteInteira = parteInteira.replace(/\B(?=(\d{3})+(?!\d))/g, separadorMilhar);
+  }
+  
+  let resultadoFinal = parteInteira + (parteDecimal ? separadorDecimal + parteDecimal : '');
+  if (ehNegativo) {
+    resultadoFinal = '-' + resultadoFinal;
+  }
+  
+  if (prefixo) {
+    resultadoFinal = prefixo + ' ' + resultadoFinal;
+  }
+  
+  return resultadoFinal;
+}
+
+function formatarExibicaoConta(numero) {
+  return numero.toFixed(2).replace('.', ',');
+}
+
+// botoes config
+document.querySelectorAll('input[name="conta-tipo"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const valorSelecionado = document.querySelector('input[name="conta-tipo"]:checked').value;
+    document.getElementById('campos-conta-percentual').classList.toggle('oculto', valorSelecionado !== 'percentual');
+    document.getElementById('campos-conta-mult').classList.toggle('oculto', valorSelecionado !== 'multiplicador');
+    document.getElementById('campos-conta-formula').classList.toggle('oculto', valorSelecionado !== 'formula');
+  });
+});
+
+document.querySelectorAll('input[name="ajuste-tipo"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const valorSelecionado = document.querySelector('input[name="ajuste-tipo"]:checked').value;
+    document.getElementById('campos-ajuste-digito').classList.toggle('oculto', valorSelecionado !== 'digito');
+    document.getElementById('campos-ajuste-multiplo').classList.toggle('oculto', valorSelecionado !== 'multiplo');
+    document.getElementById('campos-ajuste-decimais').classList.toggle('oculto', valorSelecionado !== 'decimais');
+  });
+});
+
+document.getElementById('botao-aplicar').addEventListener('click', () => {
+  if (LINHAS_BRUTAS.length === 0) { 
+    alert('Carregue um arquivo CSV primeiro.'); 
+    return; 
+  }
+  
+  const indiceProduto = parseInt(selectColProduto.value);
+  const indiceValor = parseInt(selectColValor.value);
+  const funcaoConta = criarFuncaoConta();
+  const funcaoAjuste = criarFuncaoAjuste();
+
+  DADOS_RESULTADO = LINHAS_BRUTAS.map(linha => {
+    const produto = (linha[indiceProduto] || '').trim();
+    const valorBruto = linha[indiceValor] || '';
+    const valorConvertido = converterParaNumero(valorBruto);
+    
+    if (produto === '' || isNaN(valorConvertido)) return null;
+    
+    const conta = funcaoConta(valorConvertido);
+    const ajuste = funcaoAjuste(conta);
+    
+    return {
+      produto: produto,
+      valor: valorConvertido,
+      valorDisplay: formatarExibicaoConta(valorConvertido),
+      conta: conta,
+      contaDisplay: formatarExibicaoConta(conta),
+      ajuste: ajuste,
+      ajusteDisplay: formatarExibicaoNumero(ajuste)
+    };
+  }).filter(Boolean);
+
+  painelResultados.classList.remove('oculto');
+  renderizarTabela(DADOS_RESULTADO, '');
+  
+  document.getElementById('texto-status').textContent = 'Mostrando todos os produtos';
+  document.getElementById('contagem-status').textContent = `${DADOS_RESULTADO.length} itens`;
+  document.getElementById('input-busca').value = '';
+});
+
+// tabela e resultados
+function escaparHtml(texto) {
+  return texto
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function destacarTexto(texto, termo) {
+  if (!termo) return escaparHtml(texto);
+  const textoEscapado = escaparHtml(texto);
+  const termoEscapado = escaparHtml(termo).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const expressaoRegular = new RegExp('(' + termoEscapado + ')', 'ig');
+  return textoEscapado.replace(expressaoRegular, '<mark>$1</mark>');
+}
+
+function renderizarTabela(lista, termoBuscado) {
+  const corpoTabela = document.getElementById('corpo-tabela');
+  const tabelaHtml = document.getElementById('tabela-resultados');
+  const estadoVazio = document.getElementById('estado-vazio');
+  
+  corpoTabela.innerHTML = '';
+  
+  if (lista.length === 0) {
+    tabelaHtml.classList.add('oculto');
+    estadoVazio.classList.remove('oculto');
+    return;
+  }
+  
+  tabelaHtml.classList.remove('oculto');
+  estadoVazio.classList.add('oculto');
+  
+  const htmlDasLinhas = lista.map(item => `
+    <tr>
+      <td>${destacarTexto(item.produto, termoBuscado)}</td>
+      <td class="numero">${item.valorDisplay}</td>
+      <td class="numero">${item.contaDisplay}</td>
+      <td class="numero ajuste">${item.ajusteDisplay}</td>
+    </tr>
+  `).join('');
+  
+  corpoTabela.innerHTML = htmlDasLinhas;
+}
+
+document.getElementById('botao-buscar').addEventListener('click', realizarBusca);
+
+document.getElementById('input-busca').addEventListener('keydown', (evento) => { 
+  if (evento.key === 'Enter') realizarBusca(); 
+});
+
+document.getElementById('botao-limpar').addEventListener('click', () => {
+  document.getElementById('input-busca').value = '';
+  renderizarTabela(DADOS_RESULTADO, '');
+  document.getElementById('texto-status').textContent = 'Mostrando todos os produtos';
+  document.getElementById('contagem-status').textContent = `${DADOS_RESULTADO.length} itens`;
+});
+
+function realizarBusca() {
+  const termo = document.getElementById('input-busca').value.trim();
+  
+  if (termo === '') {
+    renderizarTabela(DADOS_RESULTADO, '');
+    document.getElementById('texto-status').textContent = 'Mostrando todos os produtos';
+    document.getElementById('contagem-status').textContent = `${DADOS_RESULTADO.length} itens`;
+    return;
+  }
+  
+  const termoMinusculo = termo.toLowerCase();
+  const itensFiltrados = DADOS_RESULTADO.filter(item => 
+    item.produto.toLowerCase().includes(termoMinusculo)
+  );
+  
+  renderizarTabela(itensFiltrados, termo);
+  document.getElementById('texto-status').textContent = `Resultado para "${termo}"`;
+  document.getElementById('contagem-status').textContent = `${itensFiltrados.length} encontrado(s)`;
+}
+
+// exportar
+document.getElementById('botao-baixar').addEventListener('click', () => {
+  if (DADOS_RESULTADO.length === 0) { 
+    alert('Gere a tabela primeiro clicando em "Aplicar e gerar tabela".'); 
+    return; 
+  }
+  
+  const cabecalhoCsv = ['produto', 'valor', 'valor conta', 'valor ajuste'];
+  const linhasCsv = [cabecalhoCsv.join(',')];
+  
+  DADOS_RESULTADO.forEach(item => {
+    const linha = [
+      `"${item.produto.replace(/"/g, '""')}"`,
+      item.valorDisplay,
+      item.contaDisplay,
+      item.ajusteDisplay
+    ];
+    linhasCsv.push(linha.join(','));
+  });
+  
+  const conteudoCsv = '\uFEFF' + linhasCsv.join('\r\n');
+  const blob = new Blob([conteudoCsv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  
+  const linkDownload = document.createElement('a');
+  linkDownload.href = url;
+  linkDownload.download = 'resultado_valor_conta_ajuste.csv';
+  
+  document.body.appendChild(linkDownload);
+  linkDownload.click();
+  document.body.removeChild(linkDownload);
+  URL.revokeObjectURL(url);
+});
+</script>
+</body>
+</html>
